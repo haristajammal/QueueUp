@@ -1,0 +1,306 @@
+import 'package:flutter/material.dart';
+
+import '../../theme/app_colors.dart';
+import '../../models/queue_model.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../../services/ticket_service.dart';
+
+class JoinQueueScreen extends StatefulWidget {
+  final QueueModel queue;
+
+  const JoinQueueScreen({
+    super.key,
+    required this.queue,
+  });
+
+  @override
+  State<JoinQueueScreen> createState() =>
+      _JoinQueueScreenState();
+}
+
+class _JoinQueueScreenState extends State<JoinQueueScreen> {
+
+  final TicketService _ticketService = TicketService();
+
+  bool isLoading = false;
+  Future<void> joinQueue() async {
+
+    // Get currently logged-in customer
+    User? user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please login first'),
+        ),
+      );
+      return;
+    }
+
+    // Start loading
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+
+      // Create ticket in Firebase
+      final ticket = await _ticketService.createTicket(
+        widget.queue.queueId,
+        user.uid,
+      );
+
+      if (!mounted) return;
+
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Successfully joined! Your token is ${ticket.tokenNumber}',
+          ),
+        ),
+      );
+
+    } catch (e) {
+
+      if (!mounted) return;
+
+      // Show error message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to join queue: $e'),
+        ),
+      );
+
+    } finally {
+
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+
+      appBar: AppBar(
+        title: const Text('Join Queue'),
+        backgroundColor: AppColors.white,
+        elevation: 0,
+      ),
+
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+
+          children: [
+            const Text(
+              'Queue Details',
+              style: TextStyle(
+                fontSize: 23,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            const Text(
+              'Review the service information before joining.',
+              style: TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
+            // Service information card
+            Card(
+              color: AppColors.white,
+              elevation: 1,
+
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.home_work_outlined,
+                          size: 35,
+                          color: AppColors.primary,
+                        ),
+
+                        const SizedBox(width: 12),
+
+                        Expanded(
+                          child: Text(
+                            widget.queue.queueName,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    const Divider(),
+
+                    const SizedBox(height: 10),
+
+                    Row(
+                      mainAxisAlignment:
+                      MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Service'),
+                        Text(
+                          widget.queue.serviceName,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 15),
+
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Currently Serving'),
+                        Text(
+                          '${widget.queue.currentToken}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 15),
+
+                    const Row(
+                      mainAxisAlignment:
+                      MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Estimated Waiting Time'),
+                        Text(
+                          '60 minutes',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
+            // Joining information
+            const Text(
+              'Before You Join',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            Card(
+              color: AppColors.white,
+
+              child: const Padding(
+                padding: EdgeInsets.all(16),
+
+                child: Column(
+                  children: [
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        Icons.confirmation_number_outlined,
+                        color: AppColors.primary,
+                      ),
+                      title: Text('Get your unique token'),
+                      subtitle: Text(
+                        'Your token will be generated after joining.',
+                      ),
+                    ),
+
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        Icons.people_outline,
+                        color: AppColors.primary,
+                      ),
+                      title: Text('Track your position'),
+                      subtitle: Text(
+                        'Check how many people are ahead of you.',
+                      ),
+                    ),
+
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        Icons.access_time,
+                        color: AppColors.primary,
+                      ),
+                      title: Text('Save your time'),
+                      subtitle: Text(
+                        'Avoid waiting in a physical line.',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 30),
+
+            // Join button
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+
+              child: ElevatedButton(
+                onPressed: isLoading ? null : joinQueue,
+
+                child: isLoading
+                    ? const SizedBox(
+                  height: 22,
+                  width: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+                    : const Text('Confirm & Join Queue'),
+              ),
+            ),
+
+            const SizedBox(height: 15),
+          ],
+        ),
+      ),
+    );
+  }
+}

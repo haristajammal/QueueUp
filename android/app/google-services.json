@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "624279089923",
+    "project_id": "queueup-c7f04",
+    "storage_bucket": "queueup-c7f04.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:624279089923:android:c02edd9db551ee78f1ef36",
+        "android_client_info": {
+          "package_name": "com.example.queueup"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyADsW0e7SmJGX2FA8UMF7Sm1i2lsqYfx0s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
