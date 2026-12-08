@@ -25,7 +25,8 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
       String roleValue,
       IconData icon,
       ) {
-    bool isSelected = selectedRole == roleValue;
+    final colors = Theme.of(context).colorScheme;
+    final isSelected = selectedRole == roleValue;
 
     return GestureDetector(
       onTap: () {
@@ -38,13 +39,13 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
         padding: const EdgeInsets.all(20),
 
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(16),
 
           border: Border.all(
             color: isSelected
-                ? AppColors.primary
-                : AppColors.border,
+                ? colors.primary
+                : colors.outlineVariant,
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -57,13 +58,13 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
               width: 55,
 
               decoration: BoxDecoration(
-                color: AppColors.lightBlue,
+                color: colors.primaryContainer,
                 borderRadius: BorderRadius.circular(12),
               ),
 
               child: Icon(
                 icon,
-                color: AppColors.primary,
+                color: colors.onPrimaryContainer,
                 size: 30,
               ),
             ),
@@ -77,14 +78,20 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                 children: [
                   Text(
                     title,
-                    style: AppTextStyles.cardHeading,
+                    style: AppTextStyles.cardHeading.copyWith(
+                      color: colors.onSurface,
+                      fontSize: 18
+                    ),
                   ),
 
                   const SizedBox(height: 5),
 
                   Text(
                     description,
-                    style: AppTextStyles.caption,
+                    style: AppTextStyles.caption.copyWith(
+                      color: colors.onSurfaceVariant,
+                      fontSize: 14
+                    ),
                   ),
                 ],
               ),
@@ -96,8 +103,8 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                   : Icons.radio_button_off,
 
               color: isSelected
-                  ? AppColors.primary
-                  : AppColors.textSecondary,
+                  ? colors.primary
+                  : colors.onSurfaceVariant,
             ),
           ],
         ),
@@ -107,6 +114,8 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Select Your Role'),
@@ -120,18 +129,23 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
 
           children: [
 
-            const SizedBox(height: 25),
+            const SizedBox(height: 20),
 
-            const Text(
+            Text(
               'How will you use QueueUp?',
-              style: AppTextStyles.heading,
+              style: AppTextStyles.heading.copyWith(
+                color: colors.onSurface,
+              ),
             ),
 
             const SizedBox(height: 10),
 
-            const Text(
+            Text(
               'Choose your account type to continue.',
-              style: AppTextStyles.body,
+              style: AppTextStyles.body.copyWith(
+                color: colors.onSurfaceVariant,
+                fontSize: 16
+              ),
             ),
 
             const SizedBox(height: 35),

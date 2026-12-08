@@ -5,7 +5,6 @@ import '../../models/ticket_model.dart';
 import '../../models/queue_model.dart';
 import '../../models/feedback_model.dart';
 import '../../services/feedback_service.dart';
-import '../../theme/app_colors.dart';
 
 class FeedbackScreen extends StatefulWidget {
   final TicketModel ticket;
@@ -18,13 +17,11 @@ class FeedbackScreen extends StatefulWidget {
   });
 
   @override
-  State<FeedbackScreen> createState() =>
-      _FeedbackScreenState();
+  State<FeedbackScreen> createState() => _FeedbackScreenState();
 }
 
 class _FeedbackScreenState extends State<FeedbackScreen> {
-  final FeedbackService _feedbackService =
-  FeedbackService();
+  final FeedbackService _feedbackService = FeedbackService();
 
   final TextEditingController _commentController =
   TextEditingController();
@@ -40,7 +37,6 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
   }
 
   Future<void> _submitFeedback() async {
-
     if (widget.ticket.status != 'Served') {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -58,7 +54,6 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
     });
 
     try {
-
       await _feedbackService.submitFeedback(
         ticket: widget.ticket,
         providerId: widget.queue.providerId,
@@ -77,7 +72,6 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
       Navigator.pop(context);
 
     } catch (e) {
-
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -89,7 +83,6 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
       );
 
     } finally {
-
       if (mounted) {
         setState(() {
           _isSubmitting = false;
@@ -100,13 +93,11 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-
       appBar: AppBar(
         title: const Text('Rate Service'),
-        backgroundColor: AppColors.white,
       ),
 
       body: StreamBuilder<FeedbackModel?>(
@@ -127,6 +118,9 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             return Center(
               child: Text(
                 'Unable to load feedback: ${snapshot.error}',
+                style: TextStyle(
+                  color: colors.onSurface,
+                ),
               ),
             );
           }
@@ -145,26 +139,29 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
 
                     Icon(
                       Icons.check_circle,
-                      color: AppColors.success,
+                      color: colors.tertiary,
                       size: 65,
                     ),
 
                     const SizedBox(height: 15),
 
-                    const Text(
+                    Text(
                       'Feedback Already Submitted',
                       style: TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.bold,
+                        color: colors.onSurface,
                       ),
+                      textAlign: TextAlign.center,
                     ),
 
                     const SizedBox(height: 12),
 
                     Text(
                       'Your rating: ${existingFeedback.rating}/5',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 17,
+                        color: colors.onSurface,
                       ),
                     ),
 
@@ -175,6 +172,9 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                           ? 'No written comment.'
                           : existingFeedback.comment,
                       textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -184,12 +184,15 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
 
           // Feedback is allowed only after service.
           if (widget.ticket.status != 'Served') {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(24),
+                padding: const EdgeInsets.all(24),
                 child: Text(
                   'You can submit feedback after your ticket has been served.',
                   textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: colors.onSurface,
+                  ),
                 ),
               ),
             );
@@ -208,7 +211,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                 Icon(
                   Icons.rate_review_outlined,
                   size: 65,
-                  color: AppColors.primary,
+                  color: colors.primary,
                 ),
 
                 const SizedBox(height: 20),
@@ -218,7 +221,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                   style: TextStyle(
                     fontSize: 23,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: colors.onSurface,
                   ),
                 ),
 
@@ -228,16 +231,17 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                   widget.queue.serviceName,
                   style: TextStyle(
                     fontSize: 16,
-                    color: AppColors.textSecondary,
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
 
                 const SizedBox(height: 30),
 
-                const Text(
+                Text(
                   'How was your service?',
                   style: TextStyle(
                     fontSize: 16,
+                    color: colors.onSurface,
                   ),
                 ),
 
@@ -284,7 +288,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                       : 'Poor',
 
                   style: TextStyle(
-                    color: AppColors.primary,
+                    color: colors.primary,
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                   ),
@@ -298,7 +302,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                   child: Text(
                     'Write your feedback (optional)',
                     style: TextStyle(
-                      color: AppColors.textPrimary,
+                      color: colors.onSurface,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -314,7 +318,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                   decoration: InputDecoration(
                     hintText: 'Share your experience...',
                     filled: true,
-                    fillColor: AppColors.white,
+                    fillColor: colors.surfaceContainerHighest,
 
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -334,16 +338,16 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                         : _submitFeedback,
 
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
+                      backgroundColor: colors.primary,
+                      foregroundColor: colors.onPrimary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
 
                     child: _isSubmitting
-                        ? const CircularProgressIndicator(
-                      color: Colors.white,
+                        ? CircularProgressIndicator(
+                      color: colors.onPrimary,
                     )
                         : const Text(
                       'Submit Feedback',

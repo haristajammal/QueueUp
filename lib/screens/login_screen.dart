@@ -130,23 +130,13 @@ class _LoginScreenState extends State<LoginScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
 
           children: [
-            const SizedBox(height: 35),
 
             Center(
-              child: Container(
-                height: 85,
-                width: 85,
-
-                decoration: BoxDecoration(
-                  color: AppColors.lightBlue,
-                  borderRadius: BorderRadius.circular(25),
-                ),
-
-                child: const Icon(
-                  Icons.confirmation_number_outlined,
-                  size: 45,
-                  color: AppColors.primary,
-                ),
+              child: Image.asset(
+                'assets/app_icon.png',
+                width: 190,
+                height: 190,
+                fit: BoxFit.contain,
               ),
             ),
 

@@ -11,8 +11,9 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.surface,
 
       body: SafeArea(
         child: Padding(
@@ -24,41 +25,47 @@ class WelcomeScreen extends StatelessWidget {
             children: [
               const Spacer(),
 
-              Container(
-                height: 110,
-                width: 110,
+              Image.asset(
+                'assets/app_icon.png',
+                width: 215,
+                height: 215,
+                fit: BoxFit.contain,
+              ),
 
-                decoration: BoxDecoration(
-                  color: AppColors.lightBlue,
-                  borderRadius: BorderRadius.circular(30),
-                ),
+              SizedBox(height: 10),
 
-                child: const Icon(
-                  Icons.confirmation_number_outlined,
-                  size: 60,
-                  color: AppColors.primary,
+              Text(
+                'QueueUp',
+                textAlign: TextAlign.center,
+
+                style: AppTextStyles.heading.copyWith(
+                  fontSize: 32,
+                  color: colors.onSurface,
                 ),
               ),
 
-              const SizedBox(height: 25),
+              SizedBox(height: 25),
 
-              const Text('QueueUp', style: AppTextStyles.heading),
-
-              const SizedBox(height: 12),
-
-              const Text(
+              Text(
                 'Smart Queue Management System',
                 textAlign: TextAlign.center,
-                style: AppTextStyles.body,
+
+                style: AppTextStyles.body.copyWith(
+                  fontSize: 20,
+                  color: colors.onSurface,
+                ),
               ),
 
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
 
-              const Text(
+              Text(
                 'Skip the waiting. Manage your time better. '
                 'Join queues and track your turn easily.',
                 textAlign: TextAlign.center,
-                style: AppTextStyles.caption,
+                style: AppTextStyles.caption.copyWith(
+                  fontSize: 14,
+                  color: colors.onSurfaceVariant,
+                ),
               ),
 
               const Spacer(),
@@ -90,8 +97,8 @@ class WelcomeScreen extends StatelessWidget {
 
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 52),
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary),
+                  foregroundColor: colors.primary,
+                  side: BorderSide(color: colors.primary),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),

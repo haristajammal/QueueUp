@@ -1,6 +1,6 @@
+
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/custom_button.dart';
 import 'login_screen.dart';
@@ -21,7 +21,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
   final AuthService _authService = AuthService();
-  bool isLoading=false;
+
+  bool isLoading = false;
   bool hidePassword = true;
   bool hideConfirmPassword = true;
 
@@ -35,16 +36,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-
-
   Future<void> registerUser() async {
-
     // Step 1: Check empty fields
     if (nameController.text.trim().isEmpty ||
         emailController.text.trim().isEmpty ||
         passwordController.text.isEmpty ||
         confirmPasswordController.text.isEmpty) {
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please fill all fields'),
@@ -74,9 +71,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
 
     // Step 4: Confirm passwords
-    if (passwordController.text !=
-        confirmPasswordController.text) {
-
+    if (passwordController.text != confirmPasswordController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Passwords do not match'),
@@ -92,7 +87,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     // Step 6: Register with Firebase
     try {
-
       await _authService.registerUser(
         nameController.text.trim(),
         emailController.text.trim(),
@@ -107,9 +101,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           content: Text('Account created successfully!'),
         ),
       );
-
     } catch (e) {
-
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -117,9 +109,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           content: Text(e.toString()),
         ),
       );
-
     } finally {
-
       // Step 7: Stop loading
       if (mounted) {
         setState(() {
@@ -129,12 +119,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-
-
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Create Account')),
+      appBar: AppBar(
+        title: const Text('Create Account'),
+      ),
 
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -145,13 +137,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
           children: [
             const SizedBox(height: 15),
 
-            const Text('Create your account', style: AppTextStyles.heading),
+            Text(
+              'Create your account',
+              style: AppTextStyles.heading.copyWith(
+                color: colors.onSurface,
+              ),
+            ),
 
             const SizedBox(height: 10),
 
-            const Text(
+            Text(
               'Enter your details to get started.',
-              style: AppTextStyles.body,
+              style: AppTextStyles.body.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
 
             const SizedBox(height: 25),
@@ -160,15 +159,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
               padding: const EdgeInsets.all(14),
 
               decoration: BoxDecoration(
-                color: AppColors.lightBlue,
+                color: colors.primaryContainer,
                 borderRadius: BorderRadius.circular(12),
               ),
 
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.account_circle_outlined,
-                    color: AppColors.primary,
+                    color: colors.onPrimaryContainer,
                   ),
 
                   const SizedBox(width: 10),
@@ -176,7 +175,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   Expanded(
                     child: Text(
                       'Registering as ${widget.selectedRole}',
-                      style: AppTextStyles.cardHeading,
+                      style: AppTextStyles.cardHeading.copyWith(
+                        color: colors.onPrimaryContainer,
+                      ),
                     ),
                   ),
                 ],
@@ -185,7 +186,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
             const SizedBox(height: 25),
 
-            const Text('Full Name'),
+            Text(
+              'Full Name',
+              style: TextStyle(color: colors.onSurface),
+            ),
 
             const SizedBox(height: 8),
 
@@ -200,7 +204,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
             const SizedBox(height: 18),
 
-            const Text('Email Address'),
+            Text(
+              'Email Address',
+              style: TextStyle(color: colors.onSurface),
+            ),
 
             const SizedBox(height: 8),
 
@@ -215,7 +222,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
             const SizedBox(height: 18),
 
-            const Text('Password'),
+            Text(
+              'Password',
+              style: TextStyle(color: colors.onSurface),
+            ),
 
             const SizedBox(height: 8),
 
@@ -229,7 +239,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 suffixIcon: IconButton(
                   icon: Icon(
-                    hidePassword ? Icons.visibility_off : Icons.visibility,
+                    hidePassword
+                        ? Icons.visibility_off
+                        : Icons.visibility,
                   ),
 
                   onPressed: () {
@@ -243,7 +255,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
             const SizedBox(height: 18),
 
-            const Text('Confirm Password'),
+            Text(
+              'Confirm Password',
+              style: TextStyle(color: colors.onSurface),
+            ),
 
             const SizedBox(height: 8),
 

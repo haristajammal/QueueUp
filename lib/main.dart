@@ -24,7 +24,9 @@ class QueueUpApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'QueueUp',
       theme: AppTheme.lightTheme,
-      home: const WelcomeScreen(),
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.system,
+      home: WelcomeScreen(),
     );
   }
 }

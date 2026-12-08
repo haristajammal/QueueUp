@@ -28,11 +28,10 @@ class MyTicketScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('My Tickets'),
-        backgroundColor: AppColors.white,
       ),
+
       body: StreamBuilder<List<TicketModel>>(
         stream: _ticketService.getCustomerTickets(user.uid),
         builder: (context, snapshot) {
@@ -146,8 +145,9 @@ class MyTicketScreen extends StatelessWidget {
       int peopleAhead,
       int estimatedWait,
       ) {
+    final colors = Theme.of(context).colorScheme;
     return Card(
-      color: AppColors.white,
+      color: colors.surface,
       elevation: 2,
       margin: const EdgeInsets.only(bottom: 20),
       shape: RoundedRectangleBorder(
@@ -161,7 +161,7 @@ class MyTicketScreen extends StatelessWidget {
             Text(
               queue.queueName,
               style: TextStyle(
-                color: AppColors.textPrimary,
+                color: colors.onSurface,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
@@ -172,7 +172,7 @@ class MyTicketScreen extends StatelessWidget {
             Text(
               queue.serviceName,
               style: TextStyle(
-                color: AppColors.textSecondary,
+                color: colors.onSurfaceVariant,
               ),
             ),
 
@@ -183,7 +183,7 @@ class MyTicketScreen extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.10),
+                color: colors.primaryContainer,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
@@ -191,7 +191,7 @@ class MyTicketScreen extends StatelessWidget {
                   Text(
                     'NOW SERVING',
                     style: TextStyle(
-                      color: AppColors.primary,
+                      color: colors.onPrimaryContainer,
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
                     ),
@@ -218,7 +218,7 @@ class MyTicketScreen extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: AppColors.background,
+                color: colors.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
@@ -226,7 +226,7 @@ class MyTicketScreen extends StatelessWidget {
                   Text(
                     'YOUR TOKEN',
                     style: TextStyle(
-                      color: AppColors.textSecondary,
+                      color: colors.onSurfaceVariant,
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
                     ),
@@ -237,7 +237,7 @@ class MyTicketScreen extends StatelessWidget {
                   Text(
                     '${ticket.tokenNumber}',
                     style: TextStyle(
-                      color: AppColors.textPrimary,
+                      color: colors.onSurface,
                       fontSize: 48,
                       fontWeight: FontWeight.bold,
                     ),
@@ -249,6 +249,7 @@ class MyTicketScreen extends StatelessWidget {
             const SizedBox(height: 18),
 
             _buildInfoRow(
+              context,
               'Ticket Status',
               ticket.status,
             ),
@@ -258,7 +259,7 @@ class MyTicketScreen extends StatelessWidget {
                 icon: const Icon(Icons.delete_outline),
                 label: const Text('Cancel My Token'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
+                  backgroundColor: colors.error,
                   foregroundColor: Colors.white,
                 ),
                 onPressed: () async {
@@ -340,6 +341,7 @@ class MyTicketScreen extends StatelessWidget {
             const Divider(height: 24),
 
             _buildInfoRow(
+              context,
               'Total Customers Waiting',
               '${queue.waitingCount}',
             ),
@@ -347,6 +349,7 @@ class MyTicketScreen extends StatelessWidget {
             const Divider(height: 24),
 
             _buildInfoRow(
+              context,
               'People Ahead (Approx.)',
               '$peopleAhead',
             ),
@@ -354,6 +357,7 @@ class MyTicketScreen extends StatelessWidget {
             const Divider(height: 24),
 
             _buildInfoRow(
+              context,
               'Estimated Waiting Time',
               '$estimatedWait minutes',
             ),
@@ -398,7 +402,14 @@ class MyTicketScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoRow(String title, String value) {
+
+  Widget _buildInfoRow(
+      BuildContext context,
+      String title,
+      String value,
+      ) {
+    final colors = Theme.of(context).colorScheme;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -406,7 +417,7 @@ class MyTicketScreen extends StatelessWidget {
           child: Text(
             title,
             style: TextStyle(
-              color: AppColors.textSecondary,
+              color: colors.onSurfaceVariant,
               fontSize: 14,
             ),
           ),
@@ -417,11 +428,12 @@ class MyTicketScreen extends StatelessWidget {
         Text(
           value,
           style: TextStyle(
-            color: AppColors.textPrimary,
+            color: colors.onSurface,
             fontWeight: FontWeight.bold,
           ),
         ),
       ],
     );
   }
+
 }

@@ -1,13 +1,13 @@
 
 import 'package:flutter/material.dart';
 
-import '../../theme/app_colors.dart';
 import '../../models/queue_model.dart';
 import '../../services/queue_service.dart';
 import 'join_queue_screen.dart';
 import 'my_ticket_screen.dart';
 import '../../services/auth_service.dart';
 import '../welcome_screen.dart';
+
 class CustomerDashboard extends StatelessWidget {
   CustomerDashboard({super.key});
 
@@ -15,18 +15,32 @@ class CustomerDashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.surface,
 
       appBar: AppBar(
-        title: const Text(
-          'QueueUp',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/app_icon.png',
+              height: 28,
+              width: 28,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'QueueUp',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: colors.onSurface,
+              ),
+            ),
+          ],
         ),
-        backgroundColor: AppColors.white,
+        backgroundColor: colors.surface,
         elevation: 0,
         centerTitle: false,
         actions: [
@@ -69,22 +83,22 @@ class CustomerDashboard extends StatelessWidget {
           children: [
 
             // Welcome section
-            const Text(
+            Text(
               'Welcome Back!',
               style: TextStyle(
                 fontSize: 25,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: colors.onSurface,
               ),
             ),
 
             const SizedBox(height: 8),
 
-            const Text(
+            Text(
               'Find a service and join a queue easily.',
               style: TextStyle(
                 fontSize: 14,
-                color: AppColors.textSecondary,
+                color: colors.onSurfaceVariant,
               ),
             ),
 
@@ -92,7 +106,7 @@ class CustomerDashboard extends StatelessWidget {
 
             // My Tickets card
             Card(
-              color: AppColors.primary,
+              color: colors.primary,
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -116,36 +130,35 @@ class CustomerDashboard extends StatelessWidget {
                   child: Row(
                     children: [
 
-                      const Icon(
+                      Icon(
                         Icons.confirmation_number_outlined,
-                        color: AppColors.white,
+                        color: colors.onPrimary,
                         size: 38,
                       ),
 
                       const SizedBox(width: 15),
 
-                      const Expanded(
+                      Expanded(
                         child: Column(
-                          crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
 
                           children: [
 
                             Text(
                               'My Tickets',
                               style: TextStyle(
-                                color: AppColors.white,
+                                color: colors.onPrimary,
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
 
-                            SizedBox(height: 6),
+                            const SizedBox(height: 6),
 
                             Text(
                               'View your token and waiting position.',
                               style: TextStyle(
-                                color: AppColors.white,
+                                color: colors.onPrimary,
                                 fontSize: 13,
                               ),
                             ),
@@ -153,9 +166,9 @@ class CustomerDashboard extends StatelessWidget {
                         ),
                       ),
 
-                      const Icon(
+                      Icon(
                         Icons.arrow_forward_ios,
-                        color: AppColors.white,
+                        color: colors.onPrimary,
                         size: 18,
                       ),
                     ],
@@ -167,22 +180,22 @@ class CustomerDashboard extends StatelessWidget {
             const SizedBox(height: 28),
 
             // Available queues heading
-            const Text(
+            Text(
               'Available Queues',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: colors.onSurface,
               ),
             ),
 
             const SizedBox(height: 6),
 
-            const Text(
+            Text(
               'Choose a service and join its queue.',
               style: TextStyle(
                 fontSize: 13,
-                color: AppColors.textSecondary,
+                color: colors.onSurfaceVariant,
               ),
             ),
 
@@ -208,20 +221,23 @@ class CustomerDashboard extends StatelessWidget {
                 // Error state
                 if (snapshot.hasError) {
                   return Card(
-                    color: AppColors.white,
-                    child: const Padding(
-                      padding: EdgeInsets.all(20),
+                    color: colors.surfaceContainer,
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
                       child: Column(
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.error_outline,
                             color: Colors.red,
                             size: 35,
                           ),
-                          SizedBox(height: 10),
+                          const SizedBox(height: 10),
                           Text(
                             'Unable to load available queues.',
                             textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: colors.onSurface,
+                            ),
                           ),
                         ],
                       ),
@@ -233,11 +249,11 @@ class CustomerDashboard extends StatelessWidget {
                 if (!snapshot.hasData ||
                     snapshot.data!.isEmpty) {
                   return Card(
-                    color: AppColors.white,
+                    color: colors.surfaceContainer,
                     elevation: 0,
 
-                    child: const Padding(
-                      padding: EdgeInsets.all(22),
+                    child: Padding(
+                      padding: const EdgeInsets.all(22),
 
                       child: Column(
                         children: [
@@ -245,27 +261,27 @@ class CustomerDashboard extends StatelessWidget {
                           Icon(
                             Icons.queue_outlined,
                             size: 42,
-                            color: AppColors.primary,
+                            color: colors.primary,
                           ),
 
-                          SizedBox(height: 12),
+                          const SizedBox(height: 12),
 
                           Text(
                             'No Queues Available',
                             style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                              color: colors.onSurface,
                             ),
                           ),
 
-                          SizedBox(height: 6),
+                          const SizedBox(height: 6),
 
                           Text(
                             'Please check again later.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: AppColors.textSecondary,
+                              color: colors.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -281,15 +297,14 @@ class CustomerDashboard extends StatelessWidget {
                   children: queues.map((queue) {
 
                     return Card(
-                      color: AppColors.white,
+                      color: colors.surfaceContainer,
                       elevation: 0,
                       margin: const EdgeInsets.only(bottom: 14),
 
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                         side: BorderSide(
-                          color: AppColors.textSecondary
-                              .withOpacity(0.15),
+                          color: colors.outlineVariant,
                         ),
                       ),
 
@@ -297,8 +312,7 @@ class CustomerDashboard extends StatelessWidget {
                         padding: const EdgeInsets.all(17),
 
                         child: Column(
-                          crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
 
                           children: [
 
@@ -310,14 +324,14 @@ class CustomerDashboard extends StatelessWidget {
                                   padding: const EdgeInsets.all(11),
 
                                   decoration: BoxDecoration(
-                                    color: AppColors.background,
+                                    color: colors.primaryContainer,
                                     borderRadius:
                                     BorderRadius.circular(12),
                                   ),
 
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.queue_outlined,
-                                    color: AppColors.primary,
+                                    color: colors.onPrimaryContainer,
                                     size: 28,
                                   ),
                                 ),
@@ -333,10 +347,10 @@ class CustomerDashboard extends StatelessWidget {
 
                                       Text(
                                         queue.queueName,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 17,
                                           fontWeight: FontWeight.bold,
-                                          color: AppColors.textPrimary,
+                                          color: colors.onSurface,
                                         ),
                                       ),
 
@@ -344,9 +358,9 @@ class CustomerDashboard extends StatelessWidget {
 
                                       Text(
                                         queue.serviceName,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13,
-                                          color: AppColors.textSecondary,
+                                          color: colors.onSurfaceVariant,
                                         ),
                                       ),
                                     ],
@@ -360,16 +374,15 @@ class CustomerDashboard extends StatelessWidget {
                                   ),
 
                                   decoration: BoxDecoration(
-                                    color: AppColors.success
-                                        .withOpacity(0.12),
+                                    color: colors.tertiaryContainer,
                                     borderRadius:
                                     BorderRadius.circular(20),
                                   ),
 
-                                  child: const Text(
+                                  child: Text(
                                     'Active',
                                     style: TextStyle(
-                                      color: AppColors.success,
+                                      color: colors.onTertiaryContainer,
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -386,7 +399,7 @@ class CustomerDashboard extends StatelessWidget {
                               padding: const EdgeInsets.all(12),
 
                               decoration: BoxDecoration(
-                                color: AppColors.background,
+                                color: colors.surfaceContainerHighest,
                                 borderRadius: BorderRadius.circular(10),
                               ),
 
@@ -396,18 +409,18 @@ class CustomerDashboard extends StatelessWidget {
 
                                 children: [
 
-                                  const Text(
+                                  Text(
                                     'Currently Serving',
                                     style: TextStyle(
-                                      color: AppColors.textSecondary,
+                                      color: colors.onSurfaceVariant,
                                       fontSize: 13,
                                     ),
                                   ),
 
                                   Text(
                                     'Token ${queue.currentToken}',
-                                    style: const TextStyle(
-                                      color: AppColors.primary,
+                                    style: TextStyle(
+                                      color: colors.primary,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 15,
                                     ),
@@ -446,8 +459,8 @@ class CustomerDashboard extends StatelessWidget {
                                 ),
 
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primary,
-                                  foregroundColor: AppColors.white,
+                                  backgroundColor: colors.primary,
+                                  foregroundColor: colors.onPrimary,
                                   shape: RoundedRectangleBorder(
                                     borderRadius:
                                     BorderRadius.circular(10),
@@ -468,13 +481,13 @@ class CustomerDashboard extends StatelessWidget {
             const SizedBox(height: 20),
 
             // Privacy reminder
-            const Center(
+            Center(
               child: Text(
                 'QueueUp - Simple and Smart Queue Management',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,
-                  color: AppColors.textSecondary,
+                  color: colors.onSurfaceVariant,
                 ),
               ),
             ),
