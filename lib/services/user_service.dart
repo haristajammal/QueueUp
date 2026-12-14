@@ -24,6 +24,30 @@ class UserService {
     });
   }
 
+  // Update user profile information
+  Future<void> updateUserProfile({
+    required String uid,
+    required String name,
+    String? businessName,
+    String? businessCategory,
+  }) async {
+    final Map<String, dynamic> data = {
+      'name': name.trim(),
+    };
+
+    if (businessName != null) {
+      data['businessName'] = businessName.trim();
+    }
+    if (businessCategory != null) {
+      data['businessCategory'] = businessCategory.trim();
+    }
+
+    await _firestore
+        .collection('users')
+        .doc(uid)
+        .set(data, SetOptions(merge: true));
+  }
+
   // Get user information
   Future<DocumentSnapshot<Map<String, dynamic>>> getUserProfile(
       String uid) async {

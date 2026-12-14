@@ -8,6 +8,15 @@ class AuthService {
 
   final UserService _userService = UserService();
 
+  // Send password reset email
+  Future<void> sendPasswordResetEmail(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (e) {
+      throw Exception(e.message ?? 'Could not send password reset email');
+    }
+  }
+
   // Register a new user
   Future<User?> registerUser(
       String name,

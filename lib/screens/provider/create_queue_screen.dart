@@ -19,6 +19,7 @@ class _CreateQueueScreenState extends State<CreateQueueScreen> {
   final QueueService _queueService = QueueService();
 
   bool isLoading = false;
+
   @override
   void dispose() {
     queueNameController.dispose();
@@ -26,9 +27,7 @@ class _CreateQueueScreenState extends State<CreateQueueScreen> {
     super.dispose();
   }
 
-
   Future<void> createQueue() async {
-    // Step 1: Validate fields
     if (queueNameController.text.trim().isEmpty ||
         serviceNameController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -39,7 +38,6 @@ class _CreateQueueScreenState extends State<CreateQueueScreen> {
       return;
     }
 
-    // Step 2: Get logged-in provider
     User? user = FirebaseAuth.instance.currentUser;
 
     if (user == null) {
@@ -51,13 +49,11 @@ class _CreateQueueScreenState extends State<CreateQueueScreen> {
       return;
     }
 
-    // Step 3: Start loading
     setState(() {
       isLoading = true;
     });
 
     try {
-      // Step 4: Create Queue Model
       QueueModel queue = QueueModel(
         queueId: '',
         providerId: user.uid,
@@ -68,19 +64,16 @@ class _CreateQueueScreenState extends State<CreateQueueScreen> {
         waitingCount: 0,
       );
 
-      // Step 5: Save queue in Firestore
       String queueId = await _queueService.createQueue(queue);
 
       if (!mounted) return;
 
-      // Step 6: Show success message
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Queue created successfully! ID: $queueId'),
         ),
       );
 
-      // Step 7: Return to Provider Dashboard
       Navigator.pop(context);
 
     } catch (e) {
@@ -100,15 +93,43 @@ class _CreateQueueScreenState extends State<CreateQueueScreen> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final backgroundColor = isDark
+        ? AppColors.darkBackground
+        : AppColors.background;
+
+    final surfaceColor = isDark
+        ? AppColors.darkSurface
+        : AppColors.white;
+
+    final primaryText = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.textPrimary;
+
+    final secondaryText = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.textSecondary;
+
+    final borderColor = isDark
+        ? AppColors.darkBorder
+        : AppColors.border;
+
+    final infoBackground = isDark
+        ? AppColors.darkSurface
+        : AppColors.lightBlue;
+
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: backgroundColor,
 
       appBar: AppBar(
         title: const Text('Create Queue'),
-        backgroundColor: AppColors.white,
+        backgroundColor: surfaceColor,
+        foregroundColor: primaryText,
         elevation: 0,
       ),
 
@@ -119,32 +140,33 @@ class _CreateQueueScreenState extends State<CreateQueueScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
 
           children: [
-            const Text(
+            Text(
               'Create a New Queue',
               style: TextStyle(
                 fontSize: 23,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: primaryText,
               ),
             ),
 
             const SizedBox(height: 8),
 
-            const Text(
+            Text(
               'Provide the details of your service queue.',
               style: TextStyle(
                 fontSize: 14,
-                color: AppColors.textSecondary,
+                color: secondaryText,
               ),
             ),
 
             const SizedBox(height: 30),
 
-            const Text(
+            Text(
               'Queue Name',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 15,
+                color: primaryText,
               ),
             ),
 
@@ -152,20 +174,35 @@ class _CreateQueueScreenState extends State<CreateQueueScreen> {
 
             TextField(
               controller: queueNameController,
-              decoration: const InputDecoration(
+              style: TextStyle(color: primaryText),
+              decoration: InputDecoration(
                 hintText: 'Example: Hospital Reception',
-                prefixIcon: Icon(Icons.queue_outlined),
-                border: OutlineInputBorder(),
+                prefixIcon: Icon(
+                  Icons.queue_outlined,
+                  color: secondaryText,
+                ),
+                filled: true,
+                fillColor: surfaceColor,
+                hintStyle: TextStyle(color: secondaryText),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: borderColor),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: borderColor),
+                ),
               ),
             ),
 
             const SizedBox(height: 25),
 
-            const Text(
+            Text(
               'Service Name',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 15,
+                color: primaryText,
               ),
             ),
 
@@ -173,10 +210,24 @@ class _CreateQueueScreenState extends State<CreateQueueScreen> {
 
             TextField(
               controller: serviceNameController,
-              decoration: const InputDecoration(
+              style: TextStyle(color: primaryText),
+              decoration: InputDecoration(
                 hintText: 'Example: General Services',
-                prefixIcon: Icon(Icons.home_work_outlined),
-                border: OutlineInputBorder(),
+                prefixIcon: Icon(
+                  Icons.home_work_outlined,
+                  color: secondaryText,
+                ),
+                filled: true,
+                fillColor: surfaceColor,
+                hintStyle: TextStyle(color: secondaryText),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: borderColor),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: borderColor),
+                ),
               ),
             ),
 
@@ -187,27 +238,26 @@ class _CreateQueueScreenState extends State<CreateQueueScreen> {
               padding: const EdgeInsets.all(16),
 
               decoration: BoxDecoration(
-                color: AppColors.lightBlue,
+                color: infoBackground,
                 borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: borderColor),
               ),
 
-              child: const Row(
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
                     Icons.info_outline,
-                    color: AppColors.primary,
+                    color: colors.primary,
                   ),
 
-                  SizedBox(width: 12),
+                  const SizedBox(width: 12),
 
                   Expanded(
                     child: Text(
                       'Your queue will be visible to customers '
                           'when it is created and activated.',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                      ),
+                      style: TextStyle(color: primaryText),
                     ),
                   ),
                 ],
@@ -222,15 +272,18 @@ class _CreateQueueScreenState extends State<CreateQueueScreen> {
 
               child: ElevatedButton.icon(
                 onPressed: isLoading ? null : createQueue,
+
                 icon: isLoading
                     ? const SizedBox(
                   height: 20,
                   width: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
+                    color: Colors.white,
                   ),
                 )
                     : const Icon(Icons.add),
+
                 label: Text(
                   isLoading ? 'Creating...' : 'Create Queue',
                   style: const TextStyle(

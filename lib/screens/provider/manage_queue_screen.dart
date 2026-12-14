@@ -20,24 +20,19 @@ class ManageQueueScreen extends StatefulWidget {
       _ManageQueueScreenState();
 }
 
-class _ManageQueueScreenState
-    extends State<ManageQueueScreen> {
+class _ManageQueueScreenState extends State<ManageQueueScreen> {
 
   final QueueService _queueService = QueueService();
   final TicketService _ticketService = TicketService();
 
   bool isLoading = false;
 
-  // Show messages to the provider
   void showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-      ),
+      SnackBar(content: Text(message)),
     );
   }
 
-  // Call next customer
   Future<void> callNext() async {
     setState(() {
       isLoading = true;
@@ -49,11 +44,9 @@ class _ManageQueueScreenState
       );
 
       if (!mounted) return;
-
       showMessage('Next customer called successfully');
     } catch (e) {
       if (!mounted) return;
-
       showMessage(
         e.toString().replaceFirst('Exception: ', ''),
       );
@@ -66,7 +59,6 @@ class _ManageQueueScreenState
     }
   }
 
-  // Mark ticket as served
   Future<void> markServed(String ticketId) async {
     setState(() {
       isLoading = true;
@@ -79,11 +71,9 @@ class _ManageQueueScreenState
       );
 
       if (!mounted) return;
-
       showMessage('Customer marked as served');
     } catch (e) {
       if (!mounted) return;
-
       showMessage(
         e.toString().replaceFirst('Exception: ', ''),
       );
@@ -96,7 +86,6 @@ class _ManageQueueScreenState
     }
   }
 
-  // Skip current ticket
   Future<void> skipCurrent(String ticketId) async {
     setState(() {
       isLoading = true;
@@ -109,11 +98,9 @@ class _ManageQueueScreenState
       );
 
       if (!mounted) return;
-
       showMessage('Ticket skipped successfully');
     } catch (e) {
       if (!mounted) return;
-
       showMessage(
         e.toString().replaceFirst('Exception: ', ''),
       );
@@ -125,7 +112,7 @@ class _ManageQueueScreenState
       }
     }
   }
-  // RESET QUEUE
+
   Future<void> resetQueue() async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -158,11 +145,9 @@ class _ManageQueueScreenState
       await _queueService.resetQueue(widget.queue.queueId);
 
       if (!mounted) return;
-
       showMessage('Queue reset successfully.');
     } catch (e) {
       if (!mounted) return;
-
       showMessage(
         'Reset failed: ${e.toString().replaceFirst('Exception: ', '')}',
       );
@@ -175,7 +160,6 @@ class _ManageQueueScreenState
     }
   }
 
-// DELETE QUEUE
   Future<void> deleteQueue() async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -208,12 +192,9 @@ class _ManageQueueScreenState
       await _queueService.deleteQueue(widget.queue.queueId);
 
       if (!mounted) return;
-
-      // Return to the previous screen after deletion.
       Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;
-
       showMessage(
         'Delete failed: ${e.toString().replaceFirst('Exception: ', '')}',
       );
@@ -225,16 +206,24 @@ class _ManageQueueScreenState
       }
     }
   }
+
   @override
   Widget build(BuildContext context) {
+
+    final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final cardColor = colors.surface;
+    final textColor = colors.onSurface;
+    final secondaryText = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.textSecondary;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.surfaceContainerLowest,
 
       appBar: AppBar(
         title: const Text('Manage Queue'),
-        backgroundColor: AppColors.white,
-        foregroundColor: AppColors.textPrimary,
-        elevation: 0,
       ),
 
       body: StreamBuilder<QueueModel?>(
@@ -243,9 +232,13 @@ class _ManageQueueScreenState
         ),
 
         builder: (context, queueSnapshot) {
+
           if (queueSnapshot.hasError) {
-            return const Center(
-              child: Text('Unable to load queue information'),
+            return Center(
+              child: Text(
+                'Unable to load queue information',
+                style: TextStyle(color: textColor),
+              ),
             );
           }
 
@@ -257,6 +250,7 @@ class _ManageQueueScreenState
             ),
 
             builder: (context, ticketSnapshot) {
+
               if (ticketSnapshot.connectionState ==
                   ConnectionState.waiting) {
                 return const Center(
@@ -265,9 +259,10 @@ class _ManageQueueScreenState
               }
 
               if (ticketSnapshot.hasError) {
-                return const Center(
+                return Center(
                   child: Text(
                     'Unable to load tickets. Check Firebase permissions.',
+                    style: TextStyle(color: textColor),
                   ),
                 );
               }
@@ -294,25 +289,21 @@ class _ManageQueueScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
 
-                    // Queue information
+                    // QUEUE INFORMATION
                     Card(
-                      color: AppColors.white,
-
+                      color: cardColor,
                       child: Padding(
                         padding: const EdgeInsets.all(16),
-
                         child: Column(
-                          crossAxisAlignment:
-                          CrossAxisAlignment.start,
-
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
 
                             Text(
                               queue.queueName,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
+                                color: textColor,
                               ),
                             ),
 
@@ -320,8 +311,8 @@ class _ManageQueueScreenState
 
                             Text(
                               queue.serviceName,
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
+                              style: TextStyle(
+                                color: secondaryText,
                               ),
                             ),
 
@@ -331,13 +322,16 @@ class _ManageQueueScreenState
                               mainAxisAlignment:
                               MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text('Current Token'),
+                                Text(
+                                  'Current Token',
+                                  style: TextStyle(color: textColor),
+                                ),
                                 Text(
                                   '${queue.currentToken}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.primary,
+                                    color: colors.primary,
                                   ),
                                 ),
                               ],
@@ -353,13 +347,18 @@ class _ManageQueueScreenState
                                 final lastToken = snapshot.data ?? 0;
 
                                 return Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                  MainAxisAlignment.spaceBetween,
                                   children: [
-                                    const Text('Last Generated Token'),
+                                    Text(
+                                      'Last Generated Token',
+                                      style: TextStyle(color: textColor),
+                                    ),
                                     Text(
                                       '$lastToken',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontWeight: FontWeight.bold,
+                                        color: textColor,
                                       ),
                                     ),
                                   ],
@@ -373,11 +372,12 @@ class _ManageQueueScreenState
                               mainAxisAlignment:
                               MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text('Queue Status'),
                                 Text(
-                                  queue.isActive
-                                      ? 'Active'
-                                      : 'Inactive',
+                                  'Queue Status',
+                                  style: TextStyle(color: textColor),
+                                ),
+                                Text(
+                                  queue.isActive ? 'Active' : 'Inactive',
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     color: queue.isActive
@@ -394,32 +394,30 @@ class _ManageQueueScreenState
 
                     const SizedBox(height: 24),
 
-                    // Currently serving
-                    const Text(
+                    // CURRENTLY SERVING
+                    Text(
                       'Currently Serving',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: textColor,
                       ),
                     ),
 
                     const SizedBox(height: 12),
 
                     Card(
-                      color: AppColors.white,
-
+                      color: cardColor,
                       child: Padding(
                         padding: const EdgeInsets.all(16),
-
                         child: Column(
                           children: [
 
                             if (servingTicket != null) ...[
-                              const Text(
+                              Text(
                                 'Now Serving',
                                 style: TextStyle(
-                                  color: AppColors.textSecondary,
+                                  color: secondaryText,
                                 ),
                               ),
 
@@ -427,10 +425,10 @@ class _ManageQueueScreenState
 
                               Text(
                                 'Token #${servingTicket.tokenNumber}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 28,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.primary,
+                                  color: colors.primary,
                                 ),
                               ),
 
@@ -438,17 +436,13 @@ class _ManageQueueScreenState
 
                               SizedBox(
                                 width: double.infinity,
-
                                 child: ElevatedButton(
                                   onPressed: isLoading
                                       ? null
                                       : () => markServed(
                                     servingTicket!.ticketId,
                                   ),
-
-                                  child: const Text(
-                                    'Mark as Served',
-                                  ),
+                                  child: const Text('Mark as Served'),
                                 ),
                               ),
 
@@ -456,31 +450,28 @@ class _ManageQueueScreenState
 
                               SizedBox(
                                 width: double.infinity,
-
                                 child: OutlinedButton(
                                   onPressed: isLoading
                                       ? null
                                       : () => skipCurrent(
                                     servingTicket!.ticketId,
                                   ),
-
-                                  child: const Text(
-                                    'Skip Ticket',
-                                  ),
+                                  child: const Text('Skip Ticket'),
                                 ),
                               ),
                             ] else ...[
-                              const Icon(
+                              Icon(
                                 Icons.person_outline,
                                 size: 45,
-                                color: AppColors.textSecondary,
+                                color: secondaryText,
                               ),
 
                               const SizedBox(height: 8),
 
-                              const Text(
+                              Text(
                                 'No customer is currently being served',
                                 textAlign: TextAlign.center,
+                                style: TextStyle(color: textColor),
                               ),
                             ],
                           ],
@@ -490,32 +481,24 @@ class _ManageQueueScreenState
 
                     const SizedBox(height: 16),
 
-                    // Call next customer
+                    // CALL NEXT CUSTOMER
                     SizedBox(
                       width: double.infinity,
                       height: 50,
-
                       child: ElevatedButton.icon(
-                        onPressed:
-                        isLoading ||
+                        onPressed: isLoading ||
                             servingTicket != null ||
                             !queue.isActive
                             ? null
                             : callNext,
-
-                        icon: const Icon(
-                          Icons.campaign_outlined,
-                        ),
-
-                        label: const Text(
-                          'Call Next Customer',
-                        ),
+                        icon: const Icon(Icons.campaign_outlined),
+                        label: const Text('Call Next Customer'),
                       ),
                     ),
 
                     const SizedBox(height: 28),
 
-                    // RESET QUEUE BUTTON
+                    // RESET QUEUE
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
@@ -525,7 +508,7 @@ class _ManageQueueScreenState
                       ),
                     ),
 
-// DELETE QUEUE BUTTON
+                    // DELETE QUEUE
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
@@ -539,65 +522,65 @@ class _ManageQueueScreenState
                       ),
                     ),
 
-                    // Waiting customers
+                    const SizedBox(height: 20),
+
+                    // WAITING TICKETS
                     Text(
                       'Waiting Tickets (${waitingTickets.length})',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: textColor,
                       ),
                     ),
 
                     const SizedBox(height: 12),
 
                     if (waitingTickets.isEmpty)
-                      const Card(
-                        color: AppColors.white,
-
+                      Card(
+                        color: cardColor,
                         child: ListTile(
                           leading: Icon(
                             Icons.people_outline,
-                            color: AppColors.primary,
+                            color: colors.primary,
                           ),
-
                           title: Text(
                             'No waiting customers',
+                            style: TextStyle(color: textColor),
                           ),
-
                           subtitle: Text(
                             'New tickets will appear here.',
+                            style: TextStyle(color: secondaryText),
                           ),
                         ),
                       ),
 
                     ...waitingTickets.map((ticket) {
                       return Card(
-                        color: AppColors.white,
+                        color: cardColor,
                         margin: const EdgeInsets.only(bottom: 10),
-
                         child: ListTile(
-                          leading: const CircleAvatar(
-                            backgroundColor: AppColors.background,
-
+                          leading: CircleAvatar(
+                            backgroundColor: colors.primaryContainer,
                             child: Icon(
                               Icons.confirmation_number,
-                              color: AppColors.primary,
+                              color: colors.onPrimaryContainer,
                             ),
                           ),
-
                           title: Text(
                             'Token #${ticket.tokenNumber}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.bold,
+                              color: textColor,
                             ),
                           ),
-
-                          subtitle: const Text('Waiting'),
-
-                          trailing: const Icon(
+                          subtitle: Text(
+                            'Waiting',
+                            style: TextStyle(color: secondaryText),
+                          ),
+                          trailing: Icon(
                             Icons.hourglass_empty,
-                            color: AppColors.primary,
+                            color: colors.primary,
                           ),
                         ),
                       );

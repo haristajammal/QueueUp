@@ -176,7 +176,9 @@ class _JoinQueueScreenState extends State<JoinQueueScreen> {
                           style: TextStyle(color: colors.onSurfaceVariant),
                         ),
                         Text(
-                          '60 minutes',
+                          widget.queue.waitingCount == 0
+                              ? 'No wait'
+                              : '${widget.queue.waitingCount * widget.queue.avgServiceMinutes} minutes',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: colors.onSurface,

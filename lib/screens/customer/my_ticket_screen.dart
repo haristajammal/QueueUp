@@ -57,14 +57,13 @@ class MyTicketScreen extends StatelessWidget {
             );
           }
 
-          tickets.sort((a, b) {
-            int aTime =
-                a.createdAt?.millisecondsSinceEpoch ?? 0;
-            int bTime =
-                b.createdAt?.millisecondsSinceEpoch ?? 0;
-
-            return bTime.compareTo(aTime);
-          });
+          if (tickets.isEmpty) {
+            return const Center(
+              child: Text(
+                'You have not generated any tickets yet.',
+              ),
+            );
+          }
 
           return ListView.builder(
             padding: const EdgeInsets.all(16),
@@ -112,15 +111,17 @@ class MyTicketScreen extends StatelessWidget {
                   int peopleAhead = 0;
 
                   if (ticket.status == 'Waiting') {
-                    peopleAhead =
-                        ticket.tokenNumber - queue.currentToken - 1;
-
-                    if (peopleAhead < 0) {
-                      peopleAhead = 0;
-                    }
+                    final tokenGap =
+                    (ticket.tokenNumber - queue.currentToken - 1)
+                        .clamp(0, 999999);
+                    // Cap by actual waitingCount so cancelled/skipped tokens don't inflate the estimate
+                    peopleAhead = tokenGap < queue.waitingCount
+                        ? tokenGap
+                        : queue.waitingCount;
                   }
 
-                  int estimatedWait = peopleAhead * 5;
+                  final int estimatedWait =
+                      peopleAhead * queue.avgServiceMinutes;
 
                   return _buildTicketCard(
                     context,

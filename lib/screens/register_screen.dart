@@ -6,6 +6,9 @@ import '../widgets/custom_button.dart';
 import 'login_screen.dart';
 import '../services/auth_service.dart';
 
+import 'customer/customer_dashboard.dart';
+import 'provider/provider_dashboard.dart';
+
 class RegisterScreen extends StatefulWidget {
   final String selectedRole;
 
@@ -101,6 +104,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
           content: Text('Account created successfully!'),
         ),
       );
+
+      final role = widget.selectedRole.trim().toLowerCase();
+
+      if (role == 'customer') {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (context) => CustomerDashboard(),
+          ),
+              (route) => false,
+        );
+      } else if (role == 'provider') {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ProviderDashboard(),
+          ),
+              (route) => false,
+        );
+      }
     } catch (e) {
       if (!mounted) return;
 

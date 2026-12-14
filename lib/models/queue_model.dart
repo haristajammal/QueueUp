@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class QueueModel {
@@ -9,6 +8,7 @@ class QueueModel {
   final bool isActive;
   final int currentToken;
   final int waitingCount;
+  final int avgServiceMinutes;
   final DateTime? createdAt;
 
   QueueModel({
@@ -19,6 +19,7 @@ class QueueModel {
     required this.isActive,
     required this.currentToken,
     this.waitingCount = 0,
+    this.avgServiceMinutes = 5,
     this.createdAt,
   });
 
@@ -30,6 +31,7 @@ class QueueModel {
       'isActive': isActive,
       'currentToken': currentToken,
       'waitingCount': waitingCount,
+      'avgServiceMinutes': avgServiceMinutes,
       'createdAt': FieldValue.serverTimestamp(),
     };
   }
@@ -44,10 +46,10 @@ class QueueModel {
       queueName: map['queueName'] ?? '',
       serviceName: map['serviceName'] ?? '',
       isActive: map['isActive'] ?? false,
-      currentToken: map['currentToken'] ?? 0,
-      waitingCount: map['waitingCount'] ?? 0,
-      createdAt:
-      (map['createdAt'] as Timestamp?)?.toDate(),
+      currentToken: (map['currentToken'] as num?)?.toInt() ?? 0,
+      waitingCount: (map['waitingCount'] as num?)?.toInt() ?? 0,
+      avgServiceMinutes: (map['avgServiceMinutes'] as num?)?.toInt() ?? 5,
+      createdAt: (map['createdAt'] as Timestamp?)?.toDate(),
     );
   }
 }

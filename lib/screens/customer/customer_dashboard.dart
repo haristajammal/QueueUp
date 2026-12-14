@@ -8,13 +8,56 @@ import 'my_ticket_screen.dart';
 import '../../services/auth_service.dart';
 import '../welcome_screen.dart';
 
+import 'package:firebase_auth/firebase_auth.dart';
+import '../../services/user_service.dart';
+
+import '../profile_screen.dart';
+import '../settings_screen.dart';
+
 class CustomerDashboard extends StatelessWidget {
   CustomerDashboard({super.key});
 
   final QueueService _queueService = QueueService();
 
+  void _openPlaceholder(BuildContext context, String title, IconData icon) {
+    Navigator.pop(context);
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => MenuPlaceholderScreen(
+          title: title,
+          icon: icon,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _logout(BuildContext context) async {
+    try {
+      await AuthService().logout();
+
+      if (!context.mounted) return;
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const WelcomeScreen(),
+        ),
+            (route) => false,
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Logout failed: $e')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -72,6 +115,145 @@ class CustomerDashboard extends StatelessWidget {
             },
           ),
         ],
+      ),
+
+      drawer: Drawer(
+        backgroundColor: colors.surface,
+        child: Column(
+          children: [
+            // Drawer Header
+            user == null
+                ? UserAccountsDrawerHeader(
+              decoration: BoxDecoration(
+                color: colors.primary,
+              ),
+              accountName: const Text(
+                'Customer',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              accountEmail: const Text(''),
+              currentAccountPicture: CircleAvatar(
+                backgroundColor: colors.onPrimary,
+                child: Icon(
+                  Icons.person,
+                  size: 35,
+                  color: colors.primary,
+                ),
+              ),
+            )
+                : FutureBuilder(
+              future: UserService().getUserProfile(user.uid),
+              builder: (context, snapshot) {
+                String name = 'Customer';
+                String email = user.email ?? '';
+
+                if (snapshot.hasData && snapshot.data!.exists) {
+                  final userData = snapshot.data!.data();
+                  final fetchedName = userData?['name']?.toString().trim();
+                  if (fetchedName != null && fetchedName.isNotEmpty) {
+                    name = fetchedName;
+                  }
+                  final fetchedEmail = userData?['email']?.toString().trim();
+                  if (fetchedEmail != null && fetchedEmail.isNotEmpty) {
+                    email = fetchedEmail;
+                  }
+                }
+
+                return UserAccountsDrawerHeader(
+                  decoration: BoxDecoration(
+                    color: colors.primary,
+                  ),
+                  accountName: Text(
+                    name,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  accountEmail: Text(email),
+                  currentAccountPicture: CircleAvatar(
+                    backgroundColor: colors.onPrimary,
+                    child: Icon(
+                      Icons.person,
+                      size: 35,
+                      color: colors.primary,
+                    ),
+                  ),
+                );
+              },
+            ),
+
+            // Dashboard
+            ListTile(
+              leading: Icon(Icons.dashboard_outlined, color: colors.primary),
+              title: const Text('Dashboard'),
+              onTap: () => Navigator.pop(context),
+            ),
+
+            // My Tickets
+            ListTile(
+              leading: Icon(Icons.confirmation_number_outlined, color: colors.primary),
+              title: const Text('My Tickets'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => MyTicketScreen(),
+                  ),
+                );
+              },
+            ),
+
+            // My Profile
+            ListTile(
+              leading: Icon(Icons.person_outline, color: colors.primary),
+              title: const Text('My Profile'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ProfileScreen(),
+                  ),
+                );
+              },
+            ),
+
+            // Settings
+            ListTile(
+              leading: Icon(Icons.settings_outlined, color: colors.primary),
+              title: const Text('Settings'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const SettingsScreen(),
+                  ),
+                );
+              },
+            ),
+
+            const Spacer(),
+
+            Divider(color: colors.outlineVariant),
+
+            // Logout
+            ListTile(
+              leading: const Icon(Icons.logout, color: Colors.red),
+              title: const Text(
+                'Logout',
+                style: TextStyle(color: Colors.red),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                _logout(context);
+              },
+            ),
+
+            const SizedBox(height: 15),
+          ],
+        ),
       ),
 
       body: SingleChildScrollView(
@@ -493,6 +675,59 @@ class CustomerDashboard extends StatelessWidget {
             ),
 
             const SizedBox(height: 10),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+class MenuPlaceholderScreen extends StatelessWidget {
+  final String title;
+  final IconData icon;
+
+  const MenuPlaceholderScreen({
+    super.key,
+    required this.title,
+    required this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      backgroundColor: colors.surface,
+      appBar: AppBar(
+        title: Text(title),
+        backgroundColor: colors.surface,
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 65,
+              color: colors.primary,
+            ),
+            const SizedBox(height: 15),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: colors.onSurface,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '$title screen coming soon!',
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
           ],
         ),
       ),
