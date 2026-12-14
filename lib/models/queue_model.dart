@@ -9,6 +9,7 @@ class QueueModel {
   final int currentToken;
   final int waitingCount;
   final int avgServiceMinutes;
+  final int maxCapacity;
   final DateTime? createdAt;
 
   QueueModel({
@@ -20,6 +21,7 @@ class QueueModel {
     required this.currentToken,
     this.waitingCount = 0,
     this.avgServiceMinutes = 5,
+    this.maxCapacity = 0,
     this.createdAt,
   });
 
@@ -32,6 +34,7 @@ class QueueModel {
       'currentToken': currentToken,
       'waitingCount': waitingCount,
       'avgServiceMinutes': avgServiceMinutes,
+      'maxCapacity': maxCapacity,
       'createdAt': FieldValue.serverTimestamp(),
     };
   }
@@ -49,6 +52,7 @@ class QueueModel {
       currentToken: (map['currentToken'] as num?)?.toInt() ?? 0,
       waitingCount: (map['waitingCount'] as num?)?.toInt() ?? 0,
       avgServiceMinutes: (map['avgServiceMinutes'] as num?)?.toInt() ?? 5,
+      maxCapacity: (map['maxCapacity'] as num?)?.toInt() ?? 0,
       createdAt: (map['createdAt'] as Timestamp?)?.toDate(),
     );
   }

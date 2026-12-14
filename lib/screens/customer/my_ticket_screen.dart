@@ -57,14 +57,6 @@ class MyTicketScreen extends StatelessWidget {
             );
           }
 
-          if (tickets.isEmpty) {
-            return const Center(
-              child: Text(
-                'You have not generated any tickets yet.',
-              ),
-            );
-          }
-
           return ListView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: tickets.length,
@@ -203,7 +195,7 @@ class MyTicketScreen extends StatelessWidget {
                   Text(
                     '${queue.currentToken}',
                     style: TextStyle(
-                      color: AppColors.primary,
+                      color: colors.onPrimaryContainer,
                       fontSize: 48,
                       fontWeight: FontWeight.bold,
                     ),

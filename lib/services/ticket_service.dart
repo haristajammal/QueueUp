@@ -162,24 +162,24 @@ class TicketService {
     final controlRef =
     _firestore.collection('queue_controls').doc(queueId);
 
-    // Find lowest-token waiting ticket
+    // Find waiting tickets
     final waitingSnapshot = await _firestore
         .collection('tickets')
         .where('queueId', isEqualTo: queueId)
         .where('status', isEqualTo: 'Waiting')
-        .orderBy('tokenNumber')
-        .limit(1)
         .get();
 
     if (waitingSnapshot.docs.isEmpty) {
       throw Exception('No waiting customers.');
     }
 
-    final nextDoc = waitingSnapshot.docs.first;
-    final nextTicket = TicketModel.fromMap(
-      nextDoc.id,
-      nextDoc.data(),
-    );
+    final tickets = waitingSnapshot.docs
+        .map((doc) => TicketModel.fromMap(doc.id, doc.data()))
+        .toList();
+
+    tickets.sort((a, b) => a.tokenNumber.compareTo(b.tokenNumber));
+
+    final nextTicket = tickets.first;
 
     final ticketRef = _firestore
         .collection('tickets')

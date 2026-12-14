@@ -232,21 +232,6 @@ class ProviderDashboard extends StatelessWidget {
               },
             ),
 
-            // Business Profile
-            ListTile(
-              leading: Icon(Icons.storefront_outlined, color: colors.primary),
-              title: const Text('Business Profile'),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const ProfileScreen(),
-                  ),
-                );
-              },
-            ),
-
             // Analytics
             ListTile(
               leading: Icon(Icons.analytics_outlined, color: colors.primary),

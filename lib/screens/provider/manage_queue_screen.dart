@@ -326,12 +326,28 @@ class _ManageQueueScreenState extends State<ManageQueueScreen> {
                                   'Current Token',
                                   style: TextStyle(color: textColor),
                                 ),
-                                Text(
-                                  '${queue.currentToken}',
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                    color: colors.primary,
+                                AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 350),
+                                  transitionBuilder: (child, animation) {
+                                    return ScaleTransition(
+                                      scale: CurvedAnimation(
+                                        parent: animation,
+                                        curve: Curves.easeOutBack,
+                                      ),
+                                      child: FadeTransition(
+                                        opacity: animation,
+                                        child: child,
+                                      ),
+                                    );
+                                  },
+                                  child: Text(
+                                    '${queue.currentToken}',
+                                    key: ValueKey(queue.currentToken),
+                                    style: TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.bold,
+                                      color: colors.primary,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -406,75 +422,126 @@ class _ManageQueueScreenState extends State<ManageQueueScreen> {
 
                     const SizedBox(height: 12),
 
-                    Card(
-                      color: cardColor,
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 350),
+                      curve: Curves.easeInOut,
+                      decoration: BoxDecoration(
+                        color: cardColor,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: servingTicket != null
+                              ? colors.primary.withValues(alpha: 0.5)
+                              : colors.outlineVariant,
+                          width: servingTicket != null ? 1.8 : 1,
+                        ),
+                        boxShadow: servingTicket != null
+                            ? [
+                          BoxShadow(
+                            color: colors.primary.withValues(alpha: 0.12),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ]
+                            : const [],
+                      ),
                       child: Padding(
                         padding: const EdgeInsets.all(16),
-                        child: Column(
-                          children: [
-
-                            if (servingTicket != null) ...[
-                              Text(
-                                'Now Serving',
-                                style: TextStyle(
+                        child: AnimatedSize(
+                          duration: const Duration(milliseconds: 600),
+                          curve: Curves.easeInOut,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 350),
+                            switchInCurve: Curves.easeOutBack,
+                            switchOutCurve: Curves.easeIn,
+                            transitionBuilder: (child, animation) {
+                              final slide = Tween<Offset>(
+                                begin: const Offset(0, 0.12),
+                                end: Offset.zero,
+                              ).animate(animation);
+                              return FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: slide,
+                                  child: child,
+                                ),
+                              );
+                            },
+                            child: servingTicket != null
+                                ? Column(
+                              key: ValueKey(servingTicket.ticketId),
+                              children: [
+                                Text(
+                                  'Now Serving',
+                                  style: TextStyle(
+                                    color: secondaryText,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                TweenAnimationBuilder<double>(
+                                  key: ValueKey(
+                                      'pulse_${servingTicket.ticketId}'),
+                                  tween: Tween(begin: 0.8, end: 1.0),
+                                  duration:
+                                  const Duration(milliseconds: 450),
+                                  curve: Curves.elasticOut,
+                                  builder: (context, scale, child) {
+                                    return Transform.scale(
+                                      scale: scale,
+                                      child: child,
+                                    );
+                                  },
+                                  child: Text(
+                                    'Token #${servingTicket.tokenNumber}',
+                                    style: TextStyle(
+                                      fontSize: 30,
+                                      fontWeight: FontWeight.bold,
+                                      color: colors.primary,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: ElevatedButton(
+                                    onPressed: isLoading
+                                        ? null
+                                        : () => markServed(
+                                      servingTicket!.ticketId,
+                                    ),
+                                    child: const Text('Mark as Served'),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: OutlinedButton(
+                                    onPressed: isLoading
+                                        ? null
+                                        : () => skipCurrent(
+                                      servingTicket!.ticketId,
+                                    ),
+                                    child: const Text('Skip Ticket'),
+                                  ),
+                                ),
+                              ],
+                            )
+                                : Column(
+                              key: const ValueKey('no_serving'),
+                              children: [
+                                Icon(
+                                  Icons.person_outline,
+                                  size: 45,
                                   color: secondaryText,
                                 ),
-                              ),
-
-                              const SizedBox(height: 8),
-
-                              Text(
-                                'Token #${servingTicket.tokenNumber}',
-                                style: TextStyle(
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.bold,
-                                  color: colors.primary,
+                                const SizedBox(height: 8),
+                                Text(
+                                  'No customer is currently being served',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(color: textColor),
                                 ),
-                              ),
-
-                              const SizedBox(height: 16),
-
-                              SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton(
-                                  onPressed: isLoading
-                                      ? null
-                                      : () => markServed(
-                                    servingTicket!.ticketId,
-                                  ),
-                                  child: const Text('Mark as Served'),
-                                ),
-                              ),
-
-                              const SizedBox(height: 8),
-
-                              SizedBox(
-                                width: double.infinity,
-                                child: OutlinedButton(
-                                  onPressed: isLoading
-                                      ? null
-                                      : () => skipCurrent(
-                                    servingTicket!.ticketId,
-                                  ),
-                                  child: const Text('Skip Ticket'),
-                                ),
-                              ),
-                            ] else ...[
-                              Icon(
-                                Icons.person_outline,
-                                size: 45,
-                                color: secondaryText,
-                              ),
-
-                              const SizedBox(height: 8),
-
-                              Text(
-                                'No customer is currently being served',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: textColor),
-                              ),
-                            ],
-                          ],
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -484,19 +551,46 @@ class _ManageQueueScreenState extends State<ManageQueueScreen> {
                     // CALL NEXT CUSTOMER
                     SizedBox(
                       width: double.infinity,
-                      height: 50,
-                      child: ElevatedButton.icon(
+                      height: 52,
+                      child: ElevatedButton(
                         onPressed: isLoading ||
                             servingTicket != null ||
                             !queue.isActive
                             ? null
                             : callNext,
-                        icon: const Icon(Icons.campaign_outlined),
-                        label: const Text('Call Next Customer'),
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 220),
+                          child: isLoading
+                              ? const Row(
+                            key: ValueKey('calling'),
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SizedBox(
+                                height: 18,
+                                width: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              SizedBox(width: 10),
+                              Text('Calling Next...'),
+                            ],
+                          )
+                              : const Row(
+                            key: ValueKey('idle'),
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.campaign_outlined),
+                              SizedBox(width: 8),
+                              Text('Call Next Customer'),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
 
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 48),
 
                     // RESET QUEUE
                     SizedBox(
@@ -507,6 +601,8 @@ class _ManageQueueScreenState extends State<ManageQueueScreen> {
                         onPressed: isLoading ? null : resetQueue,
                       ),
                     ),
+
+                    const SizedBox(height: 16),
 
                     // DELETE QUEUE
                     SizedBox(
